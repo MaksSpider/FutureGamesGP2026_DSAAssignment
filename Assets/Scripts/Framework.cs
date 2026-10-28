@@ -1,8 +1,10 @@
+using Environment;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
+using static UnityEngine.Rendering.DebugUI;
 
 namespace Framework {
     [Serializable]
@@ -27,7 +29,62 @@ namespace Framework {
         public bool IsEmpty() {
             return queue.Count == 0;
         }
+
+        public void Sort(Comparison<T> compare = null) {
+            QuickSort.Sort(queue, compare);
+        }
     }
+
+    public static class QuickSort {
+        public static List<T> Sort<T>(List<T> list, Comparison<T> compare = null) {
+            T[] table = list.ToArray();
+
+            Sort(table, compare);
+
+            list.Clear();
+            list.AddRange(table);
+
+            return list;
+        }
+
+        public static T[] Sort<T>(T[] table, Comparison<T> compare = null) {
+            IComparer<T> comparer = compare != null
+                ? Comparer<T>.Create(compare)
+                : Comparer<T>.Default;
+
+            QuickSortRecursive(table, 0, table.Length - 1, comparer);
+
+            return table;
+        }
+
+        private static void QuickSortRecursive<T>(
+            T[] table, int low, int high, IComparer<T> comparer) {
+            if(low < high) {
+                int pivotIndex = Partition(table, low, high, comparer);
+
+                QuickSortRecursive(table, low, pivotIndex - 1, comparer);
+                QuickSortRecursive(table, pivotIndex + 1, high, comparer);
+            }
+        }
+
+        private static int Partition<T>(
+            T[] table, int low, int high, IComparer<T> comparer) {
+            T pivot = table[high];
+            int i = low - 1;
+
+            for(int j = low; j < high; j++) {
+                if(comparer.Compare(table[j], pivot) <= 0) {
+                    i++;
+                    (table[i], table[j]) = (table[j], table[i]);
+                }
+            }
+
+            (table[i + 1], table[high]) = (table[high], table[i + 1]);
+
+            return i + 1;
+        }
+    }
+
 
     public static class JsonFile
     {

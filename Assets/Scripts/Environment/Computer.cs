@@ -4,22 +4,39 @@ using Framework;
 using System;
 
 namespace Environment {
+    [Serializable]
+    public class EmployeeDataDTO {
+        public EmployeeDTO[] employees;
+    }
+
+    [Serializable]
+    public class EmployeeDTO {
+        public string name;
+        public int employeeId;
+        public bool hasEngineRoomClearance;
+
+        public string lastEntranceInEngineRoom;
+        public string lastExitFromEngineRoom;
+    }
+
+    [Serializable]
     public class EmployeeData {
         public Employee[] employees;
     }
 
+    [Serializable]
     public class Employee {
         public string name;
         public int employeeId;
         public bool hasEngineRoomClearance;
-        public string lastEntranceInEngineRoom;
-        public string lastExitFromEngineRoom;
+        public DateTime lastEntranceInEngineRoom;
+        public DateTime lastExitFromEngineRoom;
     }
 
     public class Computer : MonoBehaviour, IInteractable {
         [SerializeField] private Queue<Task> tasks = new();
 
-        [NonSerialized] public EmployeeData Employees;
+        public EmployeeData Employees;
 
         public void OnInteract()
         {
@@ -34,6 +51,9 @@ namespace Environment {
             {
                 print(i);
                 print(Employees.employees[i].name);
+                print(Employees.employees[i].hasEngineRoomClearance);
+                print(Employees.employees[i].lastEntranceInEngineRoom);
+                print(Employees.employees[i].lastExitFromEngineRoom);
             }
         }
     }

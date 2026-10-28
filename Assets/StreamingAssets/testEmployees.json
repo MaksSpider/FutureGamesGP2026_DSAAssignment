@@ -20,6 +20,13 @@
       "hasEngineRoomClearance": true,
       "lastEntranceInEngineRoom": "2234-08-09T22:13:12",
       "lastExitFromEngineRoom": "2234-08-09T22:13:19"
+    },
+    {
+      "name": "Jane  Sanchez",
+      "employeeId": 431,
+      "hasEngineRoomClearance": true,
+      "lastEntranceInEngineRoom": "1534-08-09T22:13:12",
+      "lastExitFromEngineRoom": "1534-08-09T22:13:19"
     }
   ]
 }
