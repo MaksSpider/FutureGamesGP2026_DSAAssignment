@@ -12,7 +12,7 @@ namespace Environment.Tasks {
 
         public override EmployeeData Execute(Computer computer, EmployeeData input) {
 
-            QuickSort.Sort<Employee>(input.employees, (a, b) => a.lastEntranceInEngineRoom.CompareTo(b.lastEntranceInEngineRoom));
+            QuickSort.Sort<Employee>(input.employees, (a, b) => b.lastEntranceInEngineRoom.CompareTo(a.lastEntranceInEngineRoom));
 
             return input;
         }

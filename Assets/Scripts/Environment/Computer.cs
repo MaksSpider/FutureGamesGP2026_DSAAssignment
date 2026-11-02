@@ -49,11 +49,12 @@ namespace Environment {
 
             for(int i = 0; i < Employees.employees.Length; i++)
             {
+                print("=========================================");
                 print(i);
-                print(Employees.employees[i].name);
-                print(Employees.employees[i].hasEngineRoomClearance);
+                //print(Employees.employees[i].name);
+                //print(Employees.employees[i].hasEngineRoomClearance);
                 print(Employees.employees[i].lastEntranceInEngineRoom);
-                print(Employees.employees[i].lastExitFromEngineRoom);
+                //print(Employees.employees[i].lastExitFromEngineRoom);
             }
         }
     }

@@ -48,17 +48,14 @@ namespace Framework {
         }
 
         public static T[] Sort<T>(T[] table, Comparison<T> compare = null) {
-            IComparer<T> comparer = compare != null
-                ? Comparer<T>.Create(compare)
-                : Comparer<T>.Default;
+            IComparer<T> comparer = compare != null ? Comparer<T>.Create(compare) : Comparer<T>.Default;
 
             QuickSortRecursive(table, 0, table.Length - 1, comparer);
 
             return table;
         }
 
-        private static void QuickSortRecursive<T>(
-            T[] table, int low, int high, IComparer<T> comparer) {
+        private static void QuickSortRecursive<T>(T[] table, int low, int high, IComparer<T> comparer) {
             if(low < high) {
                 int pivotIndex = Partition(table, low, high, comparer);
 
@@ -67,8 +64,7 @@ namespace Framework {
             }
         }
 
-        private static int Partition<T>(
-            T[] table, int low, int high, IComparer<T> comparer) {
+        private static int Partition<T>(T[] table, int low, int high, IComparer<T> comparer) {
             T pivot = table[high];
             int i = low - 1;
 
@@ -84,7 +80,6 @@ namespace Framework {
             return i + 1;
         }
     }
-
 
     public static class JsonFile
     {
