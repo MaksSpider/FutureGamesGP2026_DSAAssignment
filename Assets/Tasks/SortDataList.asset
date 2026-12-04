@@ -13,4 +13,4 @@ MonoBehaviour:
   m_Name: SortDataList
   m_EditorClassIdentifier: Assembly-CSharp::Environment.Tasks.SortDataList
   minEntrance: 1970-01-01T00:00:00
-  maxEntrance: 2050-01-01T00:00:00
+  maxEntrance: 2000-01-01T00:00:00
