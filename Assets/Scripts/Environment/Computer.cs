@@ -1,7 +1,8 @@
 ﻿using Environment.Tasks;
-using UnityEngine;
 using Framework;
 using System;
+using System.Collections.Generic;
+using UnityEngine;
 
 namespace Environment {
     [Serializable]
@@ -34,27 +35,21 @@ namespace Environment {
     }
 
     public class Computer : MonoBehaviour, IInteractable {
-        [SerializeField] private Queue<Task> tasks = new();
+        [SerializeField] private Framework.Queue<Task> tasks = new();
 
-        public EmployeeData Employees;
+        [NonSerialized] public HashMap<DateTime, Employee> employeesHashMap = new();
+        [NonSerialized] public List<Employee> employeesList = new();
+
 
         public void OnInteract()
         {
+            Benchmark benchmark = new Benchmark();
+
             object result = null;
 
             while(!tasks.IsEmpty()) {
                 Task task = tasks.Pop();
                 result = task.Execute(this, result);
-            }
-
-            for(int i = 0; i < Employees.employees.Length; i++)
-            {
-                print("=========================================");
-                print(i);
-                //print(Employees.employees[i].name);
-                //print(Employees.employees[i].hasEngineRoomClearance);
-                print(Employees.employees[i].lastEntranceInEngineRoom);
-                //print(Employees.employees[i].lastExitFromEngineRoom);
             }
         }
     }

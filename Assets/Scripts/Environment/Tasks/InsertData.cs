@@ -1,5 +1,6 @@
-﻿using System;
-using System.Globalization;
+﻿using Framework;
+using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Environment.Tasks {
@@ -8,7 +9,7 @@ namespace Environment.Tasks {
 
         public override EmployeeData Execute(Computer computer, string input) {
             if(string.IsNullOrWhiteSpace(input)) {
-                Debug.LogWarning($"[Insert Data Task] require input to work!");
+                Debug.LogWarning("[Insert Data Task] require input to work!");
                 return null;
             }
 
@@ -19,12 +20,10 @@ namespace Environment.Tasks {
                 return null;
             }
 
-            EmployeeData employeeData = new EmployeeData();
-
-            employeeData.employees = new Employee[dto.employees.Length];
+            HashMap<DateTime, Employee> employees = new();
+            List<Employee> employeesList = new();
 
             for(int i = 0; i < dto.employees.Length; i++) {
-
                 EmployeeDTO source = dto.employees[i];
 
                 Employee employee = new Employee();
@@ -36,13 +35,14 @@ namespace Environment.Tasks {
                 employee.lastEntranceInEngineRoom = DateTime.Parse(source.lastEntranceInEngineRoom);
                 employee.lastExitFromEngineRoom = DateTime.Parse(source.lastExitFromEngineRoom);
 
-                employeeData.employees[i] = employee;
+                employees.Add(employee.lastEntranceInEngineRoom, employee);
+                employeesList.Add(employee);
             }
 
+            computer.employeesHashMap = employees;
+            computer.employeesList = employeesList;
 
-            computer.Employees = employeeData;
-
-            return employeeData;
+            return new EmployeeData();
         }
     }
 }

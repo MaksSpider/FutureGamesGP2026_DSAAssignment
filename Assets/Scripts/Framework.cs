@@ -2,9 +2,9 @@ using Environment;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using UnityEngine;
-using static UnityEngine.Rendering.DebugUI;
 
 namespace Framework {
     [Serializable]
@@ -81,6 +81,167 @@ namespace Framework {
         }
     }
 
+    public static class BinarySearch {
+
+        public static List<T> FindRange<T, TValue>(T[] array, TValue min, TValue max, Func<T, TValue> selector) where TValue : IComparable<TValue> {
+
+            List<T> results = new List<T>();
+
+            int left = 0;
+            int right = array.Length;
+
+            while (left < right) {
+                int mid = left + (right - left) / 2;
+
+                if (selector(array[mid]).CompareTo(max) > 0)
+                {
+                    left = mid + 1;
+                }
+                else {
+                    right = mid;
+                }
+            }
+
+            int start = left;
+            left = start;
+            right = array.Length;
+
+            while (left < right) {
+                int mid = left + (right - left) / 2;
+
+                if (selector(array[mid]).CompareTo(min) >= 0) {
+                    left = mid + 1;
+                }
+                else {
+                    right = mid;
+                }
+            }
+
+            int end = left;
+
+            for(int i = start; i < end; i++)
+            {
+                results.Add(array[i]);
+            }
+
+            return results;
+        }
+    }
+
+    public class Benchmark {
+        private readonly Stopwatch stopwatch;
+
+        public Benchmark() {
+            stopwatch = Stopwatch.StartNew();
+        }
+
+        public float End() {
+            stopwatch.Stop();
+            return (float)stopwatch.Elapsed.TotalMilliseconds;
+        }
+    }
+
+    [Serializable]
+    public class HashMap<TKey, TValue> {
+        [Serializable]
+        private class Entry {
+            public TKey Key;
+            public TValue Value;
+
+            public Entry(TKey key, TValue value) {
+                Key = key;
+                Value = value;
+            }
+        }
+
+        [SerializeField] private List<Entry>[] buckets;
+        [SerializeField] private int count;
+
+        public int Count => count;
+
+        public List<TValue> Values {
+            get {
+                List<TValue> values = new List<TValue>();
+
+                foreach(List<Entry> bucket in buckets) {
+                    foreach(Entry entry in bucket) {
+                        values.Add(entry.Value);
+                    }
+                }
+
+                return values;
+            }
+        }
+
+        public HashMap(int capacity = 16) {
+            buckets = new List<Entry>[capacity];
+
+            for(int i = 0; i < capacity; i++) {
+                buckets[i] = new List<Entry>();
+            }
+        }
+
+        private int GetIndex(TKey key) {
+            unchecked { // to avoid error when overflow
+                int hash = 17;
+                string value = key.ToString();
+
+                for(int i = 0; i < value.Length; i++) {
+                    hash = hash * 31 + value[i];
+                }
+
+                return (hash & 0x7FFFFFFF) % buckets.Length;
+            }
+        }
+
+        public void Add(TKey key, TValue value) {
+            int index = GetIndex(key);
+
+            foreach(Entry entry in buckets[index]) {
+                if(EqualityComparer<TKey>.Default.Equals(entry.Key, key)) {
+                    entry.Value = value;
+                    return;
+                }
+            }
+
+            buckets[index].Add(new Entry(key, value));
+            count++;
+        }
+
+        public bool TryGetValue(TKey key, out TValue value) {
+            int index = GetIndex(key);
+
+            foreach(Entry entry in buckets[index]) {
+                if(EqualityComparer<TKey>.Default.Equals(entry.Key, key)) {
+                    value = entry.Value;
+                    return true;
+                }
+            }
+
+            value = default;
+            return false;
+        }
+
+        public bool ContainsKey(TKey key) {
+            return TryGetValue(key, out _);
+        }
+
+        public bool Remove(TKey key) {
+            int index = GetIndex(key);
+
+            for(int i = 0; i < buckets[index].Count; i++) {
+                if(EqualityComparer<TKey>.Default.Equals(buckets[index][i].Key, key)) {
+                    buckets[index].RemoveAt(i);
+                    count--;
+                    return true;
+                }
+            }
+
+            return false;
+        }
+    }
+
+
     public static class JsonFile
     {
         private static string SavePath => Application.persistentDataPath;
@@ -104,7 +265,7 @@ namespace Framework {
 
             if (!File.Exists(fullPath))
             {
-                Debug.LogWarning($"File doesn't exist: {fullPath}");
+                UnityEngine.Debug.LogWarning($"File doesn't exist: {fullPath}");
                 return default;
             }
 
@@ -119,7 +280,7 @@ namespace Framework {
 
             if (!Directory.Exists(fullPath))
             {
-                Debug.LogWarning($"Directory doesn't exist: {fullPath}");
+                UnityEngine.Debug.LogWarning($"Directory doesn't exist: {fullPath}");
                 return new List<T>();
             }
 
